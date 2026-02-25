@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>家的记忆保存器 - Home Memory Keeper</title>
+    
+    <!-- Google Model Viewer - 零代码3D/AR查看器 -->
+    <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.3.0/model-viewer.min.js"></script>
+    
+    <!-- A-Frame - WebXR框架，零代码VR场景 -->
+    <script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
+    
+    <!-- Three.js - 3D引擎 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: white;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        /* 顶部导航 */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+        
+        .logo-icon {
+            font-size: 2rem;
+        }
+        
+        /* 主Hero区域 */
+        .hero {
+            text-align: center;
+            padding: 60px 20px;
+        }
+        
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .hero p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-bottom: 40px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .cta-button {
+            display: inline-block;
+            padding: 15px 40px;
+            background: white;
+            color: #667eea;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 50px;
+            text-decoration: none;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .cta-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+        }
+        
+        /* 功能展示区 */
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            padding: 40px 0;
+        }
+        
+        .feature-card {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            transition: transform 0.3s;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 20px;
+        }
+        
+        .feature-card h3 {
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+        }
+        
+        .feature-card p {
+            opacity: 0.8;
+            font-size: 0.95rem;
+        }
+        
+        /* 3D查看器区域 */
+        .viewer-section {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin: 40px 0;
+            color: #333;
+        }
+        
+        .viewer-section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+        
+        model-viewer {
+            width: 100%;
+            height: 400px;
+            background: #f5f5f5;
+            border-radius: 10px;
+        }
+        
+        /* VR场景 */
+        .vr-section {
+            background: rgba(0,0,0,0.3);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 40px 0;
+        }
+        
+        .vr-section h2 {
+            margin-bottom: 20px;
+        }
+        
+        .vr-button {
+            display: inline-block;
+            padding: 12px 30px;
+            background: #764ba2;
+            color: white;
+            border-radius: 25px;
+            text-decoration: none;
+            margin-top: 20px;
+            transition: background 0.3s;
+        }
+        
+        .vr-button:hover {
+            background: #8b5fb5;
+        }
+        
+        /* 上传区域 */
+        .upload-section {
+            background: rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 40px;
+            margin: 40px 0;
+            text-align: center;
+        }
+        
+        .upload-zone {
+            border: 3px dashed rgba(255,255,255,0.5);
+            border-radius: 15px;
+            padding: 40px;
+            margin: 20px 0;
+            transition: border-color 0.3s, background 0.3s;
+        }
+        
+        .upload-zone:hover {
+            border-color: white;
+            background: rgba(255,255,255,0.1);
+        }
+        
+        .upload-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+        
+        /* 底部 */
+        footer {
+            text-align: center;
+            padding: 40px 20px;
+            opacity: 0.7;
+        }
+        
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2rem;
+            }
+            
+            .features {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 导航 -->
+        <nav>
+            <div class="logo">
+                <span class="logo-icon">🏠</span>
+                <span>家的记忆保存器</span>
+            </div>
+            <div>
+                <a href="#viewer" style="color: white; margin-right: 20px;">查看示例</a>
+                <a href="#upload" style="color: white;">上传模型</a>
+            </div>
+        </nav>
+        
+        <!-- Hero区域 -->
+        <section class="hero">
+            <h1>保存家的记忆，随时重温</h1>
+            <p>用手机扫描房间，在VR中重温家的每一个角落。零成本、零服务器、纯端侧处理。</p>
+            <a href="#upload" class="cta-button">立即开始扫描 →</a>
+        </section>
+        
+        <!-- 功能特点 -->
+        <section class="features">
+            <div class="feature-card">
+                <div class="feature-icon">📱</div>
+                <h3>手机扫描</h3>
+                <p>支持iPhone 12 Pro+使用原生RoomPlan API，5分钟完成单房间扫描</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🕐</div>
+                <h3>5分钟完成</h3>
+                <p>简化流程，快速扫描，即时预览，无需专业设备</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🥽</div>
+                <h3>VR重温</h3>
+                <p>在VR中身临其境地重温家的记忆，支持所有主流VR设备</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🔒</div>
+                <h3>隐私保护</h3>
+                <p>数据完全存储在本地，零服务器，零隐私风险</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📤</div>
+                <h3>轻松分享</h3>
+                <p>一键分享给家人朋友，让他们也能在VR中体验</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">💰</div>
+                <h3>完全免费</h3>
+                <p>无订阅、无内购、无广告，真正的零成本体验</p>
+            </div>
+        </section>
+        
+        <!-- 3D查看器示例 -->
+        <section id="viewer" class="viewer-section">
+            <h2>📦 3D模型查看器</h2>
+            <p>使用Google Model Viewer，在浏览器中查看3D房间模型。支持AR预览！</p>
+            
+            <model-viewer 
+                src="https://modelviewer.dev/shared-assets/models/Astronaut.glb"
+                alt="3D房间模型示例"
+                ar
+                ar-modes="webxr scene-viewer quick-look"
+                camera-controls
+                auto-rotate
+                shadow-intensity="1">
+                
+                <button slot="ar-button" style="background-color: white; border-radius: 4px; border: none; position: absolute; top: 16px; right: 16px; padding: 8px 16px;">
+                    📱 在AR中查看
+                </button>
+            </model-viewer>
+            
+            <p style="margin-top: 15px; color: #666; font-size: 0.9rem;">
+                💡 提示：可以使用鼠标拖拽旋转，滚轮缩放。点击"在AR中查看"在真实空间中预览。
+            </p>
+        </section>
+        
+        <!-- VR体验区 -->
+        <section class="vr-section">
+            <h2>🥽 VR沉浸体验</h2>
+            <p>使用A-Frame WebXR框架，无需下载任何App，直接在浏览器中体验VR。</p>
+            
+            <!-- 简单VR场景示例 -->
+            <a-scene embedded style="width: 100%; height: 400px; border-radius: 10px; overflow: hidden;">
+                <a-sky color="#667eea"></a-sky>
+                <a-box position="-1 0.5 -3" rotation="0 45 0" color="#4CAF50" animation="property: rotation; to: 0 405 0; loop: true; dur: 10000"></a-box>
+                <a-sphere position="0 1.25 -5" radius="1.25" color="#EF2D5E"></a-sphere>
+                <a-cylinder position="1 0.75 -3" radius="0.5" height="1.5" color="#FFC65D"></a-cylinder>
+                <a-plane position="0 0 -4" rotation="-90 0 0" width="4" height="4" color="#7BC8A4"></a-plane>
+                
+                <!-- VR控制器 -->
+                <a-entity id="rig" position="0 0 0">
+                    <a-camera position="0 1.6 0"></a-camera>
+                </a-entity>
+            </a-scene>
+            
+            <a href="#" class="vr-button" onclick="enterVR()">🎮 进入VR模式</a>
+        </section>
+        
+        <!-- 上传区域 -->
+        <section id="upload" class="upload-section">
+            <div class="upload-icon">📁</div>
+            <h2>上传你的3D模型</h2>
+            <p>支持USDZ、GLB、OBJ格式，在浏览器中查看和分享</p>
+            
+            <div class="upload-zone" id="dropZone">
+                <p>拖拽文件到此处，或</p>
+                <input type="file" id="fileInput" accept=".usdz,.glb,.obj" style="display: none;">
+                <button onclick="document.getElementById('fileInput').click()" 
+                        style="padding: 10px 30px; margin-top: 15px; border: none; border-radius: 20px; background: white; color: #667eea; cursor: pointer; font-weight: bold;">
+                    选择文件
+                </button>
+            </div>
+            
+            <div id="preview" style="display: none; margin-top: 20px;">
+                <h3 style="margin-bottom: 15px;">预览</h3>
+                <model-viewer id="uploadedModel" 
+                    src="" 
+                    alt="上传的模型"
+                    ar
+                    camera-controls
+                    auto-rotate
+                    style="width: 100%; height: 300px; background: #f5f5f5; border-radius: 10px;">
+                </model-viewer>
+            </div>
+        </section>
+        
+        <!-- 技术说明 -->
+        <section style="background: rgba(255,255,255,0.1); border-radius: 20px; padding: 30px; margin: 40px 0;">
+            <h2 style="margin-bottom: 20px;">🔧 技术架构</h2>
+            <p style="margin-bottom: 15px;">本MVP完全使用现有开源组件，零自研代码：</p>
+            <ul style="list-style: none; line-height: 2;">
+                <li>✅ <strong>Google Model Viewer</strong> - 3D/AR查看器（零代码）</li>
+                <li>✅ <strong>A-Frame</strong> - WebXR VR框架（零代码）</li>
+                <li>✅ <strong>Three.js</strong> - 3D引擎</li>
+                <li>✅ <strong>GitHub Pages</strong> - 免费托管</li>
+                <li>✅ <strong>iCloud</strong> - 免费数据存储</li>
+            </ul>
+            <p style="margin-top: 20px; opacity: 0.8;">
+                <strong>下一步</strong>：集成Apple RoomPlan API实现真正的手机扫描功能。
+            </p>
+        </section>
+        
+        <!-- 底部 -->
+        <footer>
+            <p>🏠 家的记忆保存器 | 用技术保存情感记忆</p>
+            <p style="margin-top: 10px; font-size: 0.85rem;">
+                MVP完成时间：2026-02-26 | 技术栈：Model Viewer + A-Frame + Three.js
+            </p>
+        </footer>
+    </div>
+    
+    <script>
+        // 文件上传处理
+        const fileInput = document.getElementById('fileInput');
+        const preview = document.getElementById('preview');
+        const uploadedModel = document.getElementById('uploadedModel');
+        const dropZone = document.getElementById('dropZone');
+        
+        fileInput.addEventListener('change', handleFileSelect);
+        
+        // 拖拽支持
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.style.borderColor = '#fff';
+        });
+        
+        dropZone.addEventListener('dragleave', (e) => {
+            e.preventDefault();
+            dropZone.style.borderColor = 'rgba(255,255,255,0.5)';
+        });
+        
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.style.borderColor = 'rgba(255,255,255,0.5)';
+            const file = e.dataTransfer.files[0];
+            if (file) processFile(file);
+        });
+        
+        function handleFileSelect(e) {
+            const file = e.target.files[0];
+            if (file) processFile(file);
+        }
+        
+        function processFile(file) {
+            const url = URL.createObjectURL(file);
+            uploadedModel.src = url;
+            preview.style.display = 'block';
+            preview.scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        // VR模式
+        function enterVR() {
+            alert('VR模式需要在VR设备浏览器中打开，或使用桌面浏览器的WebXR模拟器。');
+        }
+        
+        console.log('🏠 家的记忆保存器 MVP loaded successfully');
+        console.log('技术栈: Google Model Viewer + A-Frame + Three.js');
+    </script>
+</body>
+</html>
